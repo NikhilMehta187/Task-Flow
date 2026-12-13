@@ -36,13 +36,19 @@ function Register() {
     setLoading(true);
 
     try {
-      await axios.post(
-        "http://localhost:5000/api/auth/register",
+      const response = await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/auth/register`,
         formData
       );
 
+      // Save JWT token
+      localStorage.setItem("token", response.data.token);
+
       alert("Registration successful!");
-      navigate("/login");
+
+      // Redirect directly to Dashboard
+      navigate("/dashboard");
+
     } catch (error) {
       setError(
         error.response?.data?.message ||

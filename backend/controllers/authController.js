@@ -42,19 +42,28 @@ export const register = async (req, res) => {
 
     const user = await User.create({
       name,
-      email,
+      email: email.toLowerCase(),
       password: hashedPassword,
     });
+
+    // Generate JWT token after registration
+    const token = jwt.sign(
+      { id: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
 
     res.status(201).json({
       success: true,
       message: "Registration successful",
+      token,
       data: {
         id: user._id,
         name: user.name,
         email: user.email,
       },
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -110,6 +119,7 @@ export const login = async (req, res) => {
         email: user.email,
       },
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
@@ -126,6 +136,7 @@ export const getMe = async (req, res) => {
       success: true,
       data: user,
     });
+
   } catch (error) {
     res.status(500).json({
       success: false,
